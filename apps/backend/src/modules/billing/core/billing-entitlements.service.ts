@@ -4,6 +4,7 @@ import { In } from 'typeorm';
 import {
   ACTIVE_JOB_STATUSES,
   BILLING_DODO_PRODUCT_ENV,
+  BILLING_PAYMENT_LINK_ENV,
   BillingAccess,
   BillingInterval,
   getPlanActiveJobLimit,
@@ -53,6 +54,12 @@ const SEAT_STATUSES = [UserStatus.ACTIVE, UserStatus.INVITED];
 const ACTIVE_JOBS = ACTIVE_JOB_STATUSES.map((status) => status as JobStatus);
 const DODO_PRODUCT_ENV_KEYS = Object.keys(BILLING_DODO_PRODUCT_ENV);
 
+export interface PaymentLink {
+  plan: PlanId;
+  interval: BillingInterval;
+  url: string;
+}
+
 @Injectable()
 export class BillingEntitlementsService {
   constructor(
@@ -63,11 +70,24 @@ export class BillingEntitlementsService {
     @Optional() private readonly cacheService?: RedisCacheService,
   ) {}
 
-  isConfigured(): boolean {
+  isProviderConfigured(): boolean {
     return (
       !!this.config.get<string>('DODO_PAYMENTS_API_KEY') &&
       !!this.config.get<string>('DODO_PAYMENTS_WEBHOOK_SECRET') &&
       DODO_PRODUCT_ENV_KEYS.some((key) => !!this.config.get<string>(key))
+    );
+  }
+
+  isConfigured(): boolean {
+    return this.isProviderConfigured() || this.getPaymentLinks().length > 0;
+  }
+
+  getPaymentLinks(): PaymentLink[] {
+    return Object.entries(BILLING_PAYMENT_LINK_ENV).flatMap(
+      ([key, selection]) => {
+        const url = this.config.get<string>(key);
+        return url ? [{ ...selection, url }] : [];
+      },
     );
   }
 

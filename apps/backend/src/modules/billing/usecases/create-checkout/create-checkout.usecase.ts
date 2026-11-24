@@ -54,7 +54,7 @@ export class CreateCheckout {
       email: user.email,
       name: formatUserName(user) ?? organization.name,
       returnUrl: billingReturnUrl(this.config),
-      trialPeriodDays: organization.dodoCustomerId ? null : TRIAL_PERIOD_DAYS,
+      trialPeriodDays: organization.dodoCustomerId ? 0 : TRIAL_PERIOD_DAYS,
       organizationId: organization.id,
       userId: user.id,
     });

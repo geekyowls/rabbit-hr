@@ -151,35 +151,25 @@ export const PLAN_FEATURE_LABELS: Record<PlanFeature, string> = {
   [PlanFeature.AUDIT_LOG]: 'Audit log',
 };
 
-export const BILLING_DODO_PRODUCT_ENV: Record<
-  string,
-  { plan: PlanId; interval: BillingInterval }
-> = {
-  DODO_PRODUCT_STARTER_MONTHLY: {
-    plan: PlanId.STARTER,
-    interval: BillingInterval.MONTH,
-  },
-  DODO_PRODUCT_STARTER_YEARLY: {
-    plan: PlanId.STARTER,
-    interval: BillingInterval.YEAR,
-  },
-  DODO_PRODUCT_GROWTH_MONTHLY: {
-    plan: PlanId.GROWTH,
-    interval: BillingInterval.MONTH,
-  },
-  DODO_PRODUCT_GROWTH_YEARLY: {
-    plan: PlanId.GROWTH,
-    interval: BillingInterval.YEAR,
-  },
-  DODO_PRODUCT_SCALE_MONTHLY: {
-    plan: PlanId.SCALE,
-    interval: BillingInterval.MONTH,
-  },
-  DODO_PRODUCT_SCALE_YEARLY: {
-    plan: PlanId.SCALE,
-    interval: BillingInterval.YEAR,
-  },
-};
+export interface PlanSelectionEnv {
+  plan: PlanId;
+  interval: BillingInterval;
+}
+
+function planEnvKeys(prefix: string): Record<string, PlanSelectionEnv> {
+  return Object.fromEntries(
+    SELF_SERVE_PLAN_IDS.flatMap((plan) =>
+      Object.values(BillingInterval).map((interval) => [
+        `${prefix}_${plan.toUpperCase()}_${interval === BillingInterval.YEAR ? 'YEARLY' : 'MONTHLY'}`,
+        { plan, interval },
+      ]),
+    ),
+  );
+}
+
+export const BILLING_DODO_PRODUCT_ENV = planEnvKeys('DODO_PRODUCT');
+
+export const BILLING_PAYMENT_LINK_ENV = planEnvKeys('PAYMENT_LINK');
 
 export function isPlanId(value: unknown): value is PlanId {
   return Object.values(PlanId).includes(value as PlanId);

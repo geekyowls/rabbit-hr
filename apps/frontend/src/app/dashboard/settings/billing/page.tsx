@@ -331,6 +331,7 @@ function ChangePlanCard({ summary }: { summary: BillingSummary }) {
       <PlanPicker
         interval={interval}
         checkoutOptions={summary.checkoutOptions}
+        paymentLinks={summary.paymentLinks}
         currentPlan={
           summary.access === BillingAccess.FULL ? summary.effectivePlan : null
         }

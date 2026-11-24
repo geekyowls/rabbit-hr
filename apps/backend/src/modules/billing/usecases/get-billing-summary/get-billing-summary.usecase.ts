@@ -53,6 +53,9 @@ export class GetBillingSummary {
       hasSubscription: !!state.dodoSubscriptionId,
       hasCustomer: !!state.dodoCustomerId,
       checkoutOptions: this.checkoutOptions(),
+      paymentLinks: this.provider.isConfigured()
+        ? []
+        : this.entitlements.getPaymentLinks(),
     };
   }
 

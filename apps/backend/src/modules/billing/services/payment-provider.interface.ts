@@ -45,7 +45,7 @@ export interface CreateCheckoutParams {
   email: string;
   name: string;
   returnUrl: string;
-  trialPeriodDays: number | null;
+  trialPeriodDays: number;
   organizationId: string;
   userId: string;
 }

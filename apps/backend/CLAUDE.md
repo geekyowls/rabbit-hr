@@ -419,7 +419,8 @@ Plans live in ONE shared config (`packages/shared/src/billing.ts`: `PLANS`, `Pla
 - `PortalAvailabilityService` (shared): portal is on only when the org setting is on AND the plan has `candidatePortal`. Offers sent without `offerEsign` go out as a letter with no signing link. Mailbox connect/sync and inbox threads require `inbox`
 - `@RequirePlanFeature(PlanFeature.X)` gates Growth features; `IntegrationCapabilitiesService` masks calls, WhatsApp, calendar and job feed by plan
 - `BillingAccessInterceptor` (APP_INTERCEPTOR) returns 402 on mutations when access is not `full`, except billing, auth, `users/me`, `me/*`, system admin and read-only POSTs (`/list`, `/board`, `/preview`)
-- Enforcement is off when Dodo env is missing or `BILLING_ENFORCEMENT_DISABLED=true`; the system org is always exempt
+- Until Dodo is live, `PAYMENT_LINK_<PLAN>_<MONTHLY|YEARLY>` env vars (e.g. Razorpay links) are returned as `paymentLinks` and the plan picker opens them; paying does not activate anything, a system admin sets the plan via `PATCH /system-admin/organizations/:id/billing`. Ignored once Dodo is configured
+- Enforcement is off when neither Dodo nor any payment link is configured, or `BILLING_ENFORCEMENT_DISABLED=true`; the system org is always exempt
 
 ### Onboarding (`/api/v1/onboarding`)
 

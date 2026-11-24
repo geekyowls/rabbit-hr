@@ -94,9 +94,11 @@ function ChoosePlanContent() {
       <PageHeader
         title="Choose your plan"
         description={
-          data.hasCustomer
-            ? 'Pick a plan to reactivate your workspace'
-            : `Every plan starts with a ${TRIAL_PERIOD_DAYS}-day free trial, cancel any time before it ends`
+          data.paymentLinks.length > 0
+            ? 'Pay securely online, your plan is activated within one business day'
+            : data.hasCustomer
+              ? 'Pick a plan to reactivate your workspace'
+              : `Every plan starts with a ${TRIAL_PERIOD_DAYS}-day free trial, cancel any time before it ends`
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -114,6 +116,7 @@ function ChoosePlanContent() {
       <PlanPicker
         interval={interval}
         checkoutOptions={data.checkoutOptions}
+        paymentLinks={data.paymentLinks}
         currentPlan={data.access === BillingAccess.FULL ? data.plan : null}
         currentInterval={data.billingInterval}
         highlightPlan={intent.plan}

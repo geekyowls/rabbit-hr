@@ -42,6 +42,11 @@ export class CheckoutOptionDto {
   interval: BillingInterval;
 }
 
+export class PaymentLinkDto extends CheckoutOptionDto {
+  @ApiProperty()
+  url: string;
+}
+
 export class BillingSummaryDto {
   @ApiProperty()
   configured: boolean;
@@ -99,6 +104,9 @@ export class BillingSummaryDto {
 
   @ApiProperty({ type: CheckoutOptionDto, isArray: true })
   checkoutOptions: CheckoutOptionDto[];
+
+  @ApiProperty({ type: PaymentLinkDto, isArray: true })
+  paymentLinks: PaymentLinkDto[];
 }
 
 export class BillingRedirectDto {

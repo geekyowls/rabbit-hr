@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { SegmentedControl, StatusPill } from '@/components/patterns';
 import { cn } from '@/lib/utils';
-import type { CheckoutOption } from '@/types/billing.type';
+import type { CheckoutOption, PaymentLink } from '@/types/billing.type';
 import { CONTACT_SALES_URL } from './billing-links';
 
 const STARTER_HIGHLIGHTS = [
@@ -76,6 +76,7 @@ export function IntervalToggle({
 export function PlanPicker({
   interval,
   checkoutOptions,
+  paymentLinks,
   currentPlan,
   currentInterval,
   highlightPlan,
@@ -86,6 +87,7 @@ export function PlanPicker({
 }: {
   interval: BillingInterval;
   checkoutOptions: CheckoutOption[];
+  paymentLinks: PaymentLink[];
   currentPlan?: PlanId | null;
   currentInterval?: BillingInterval | null;
   highlightPlan?: PlanId | null;
@@ -107,6 +109,9 @@ export function PlanPicker({
           (plan.id === PlanId.ENTERPRISE || interval === currentInterval);
         const available = checkoutOptions.some(
           (o) => o.plan === plan.id && o.interval === interval,
+        );
+        const paymentLink = paymentLinks.find(
+          (link) => link.plan === plan.id && link.interval === interval,
         );
         const highlighted = plan.id === highlightPlan;
         return (
@@ -165,6 +170,16 @@ export function PlanPicker({
                 {pendingPlan === plan.id ? 'Please wait...' : actionLabel}
               </Button>
             ) : available ? (
+              <Button variant="outline" disabled>
+                Ask an admin to subscribe
+              </Button>
+            ) : paymentLink && canSelect ? (
+              <Button variant={highlighted ? 'default' : 'outline'} asChild>
+                <a href={paymentLink.url} target="_blank" rel="noreferrer">
+                  Pay now
+                </a>
+              </Button>
+            ) : paymentLink ? (
               <Button variant="outline" disabled>
                 Ask an admin to subscribe
               </Button>

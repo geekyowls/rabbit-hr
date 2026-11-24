@@ -11,6 +11,10 @@ export interface CheckoutOption {
   interval: BillingInterval;
 }
 
+export interface PaymentLink extends CheckoutOption {
+  url: string;
+}
+
 export interface BillingUsage {
   count: number;
   limit: number | null;
@@ -36,6 +40,7 @@ export interface BillingSummary {
   hasSubscription: boolean;
   hasCustomer: boolean;
   checkoutOptions: CheckoutOption[];
+  paymentLinks: PaymentLink[];
 }
 
 export interface BillingRedirect {
