@@ -32,8 +32,8 @@ const STEP_CONFIG: Record<
   { label: string; description: string; href: string }
 > = {
   [OnboardingStepKey.COMPANY]: {
-    label: 'Add your company logo and details',
-    description: 'Shown on your careers page, offers and emails',
+    label: 'Add your company logo',
+    description: 'Shown on your careers page, offers and candidate emails',
     href: '/dashboard/settings/organization',
   },
   [OnboardingStepKey.REGION]: {

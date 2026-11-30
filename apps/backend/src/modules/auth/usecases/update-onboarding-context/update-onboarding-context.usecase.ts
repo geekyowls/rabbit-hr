@@ -35,6 +35,13 @@ export class UpdateOnboardingContext {
         ...(command.timezone ? { timezone: command.timezone } : {}),
       };
     }
+    if (!organization.email) {
+      const user = await this.userRepository.findOne({
+        where: { id: command.userId },
+        select: { id: true, email: true },
+      });
+      if (user?.email) organization.email = user.email;
+    }
     const website = command.website?.trim();
     if (website && !organization.website) {
       organization.website = /^https?:\/\//.test(website)
