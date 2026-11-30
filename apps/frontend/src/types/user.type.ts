@@ -53,6 +53,14 @@ export interface LoginResponse {
   isSystemOrg: boolean;
 }
 
+export interface InviteInfo {
+  email: string;
+  firstName: string;
+  lastName: string;
+  organizationName: string;
+  expired: boolean;
+}
+
 export interface GoogleLoginResponse extends LoginResponse {
   isNewUser: boolean;
 }

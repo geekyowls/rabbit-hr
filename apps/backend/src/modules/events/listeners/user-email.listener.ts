@@ -14,6 +14,7 @@ import {
 } from '@boilerplate/core';
 import * as Events from '@boilerplate/core';
 import { UserRepository } from '@db/repositories';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 @Injectable()
 export class UserEmailListener {
@@ -130,7 +131,7 @@ export class UserEmailListener {
         return;
       }
 
-      const frontendUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+      const frontendUrl = getFrontendUrl(this.configService);
 
       const email = buildWelcomeEmail({
         userName: user.firstName || user.email.split('@')[0],
@@ -167,7 +168,7 @@ export class UserEmailListener {
         return;
       }
 
-      const frontendUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+      const frontendUrl = getFrontendUrl(this.configService);
 
       const email = buildWelcomeEmail({
         userName: user.firstName || user.email.split('@')[0],
@@ -333,7 +334,7 @@ export class UserEmailListener {
         return;
       }
 
-      const frontendUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+      const frontendUrl = getFrontendUrl(this.configService);
 
       const email = buildUserCredentialsEmail({
         userName: user.firstName || user.email.split('@')[0],
@@ -376,7 +377,7 @@ export class UserEmailListener {
         return;
       }
 
-      const frontendUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+      const frontendUrl = getFrontendUrl(this.configService);
 
       const email = buildAdminPasswordResetEmail({
         userName: user.firstName || user.email.split('@')[0],

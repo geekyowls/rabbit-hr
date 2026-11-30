@@ -4,6 +4,7 @@ import { MailModule } from '../mail/mail.module';
 import { AuthModule } from '../auth/auth.module';
 import { InviteUser } from './usecases/invite-user/invite-user.usecase';
 import { AcceptInvite } from './usecases/accept-invite/accept-invite.usecase';
+import { GetInviteInfo } from './usecases/get-invite-info/get-invite-info.usecase';
 import { ResendInvite } from './usecases/resend-invite/resend-invite.usecase';
 import { BlockUser } from './usecases/block-user/block-user.usecase';
 import { UnblockUser } from './usecases/unblock-user/unblock-user.usecase';
@@ -23,6 +24,7 @@ import { UpdatePagePreferences } from './usecases/update-page-preferences/update
 const USE_CASES = [
   InviteUser,
   AcceptInvite,
+  GetInviteInfo,
   ResendInvite,
   BlockUser,
   UnblockUser,

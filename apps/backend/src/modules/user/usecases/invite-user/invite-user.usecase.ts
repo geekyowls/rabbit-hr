@@ -9,6 +9,7 @@ import { AppEventEmitter } from '@modules/events/services/event-emitter.service'
 import { BillingEntitlementsService } from '@modules/billing/core/billing-entitlements.service';
 
 import { InviteUserCommand } from './invite-user.command';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 export interface InviteUserResult {
   userId: string;
@@ -73,7 +74,7 @@ export class InviteUser {
     // Save user to database
     const savedUser = await this.userRepository.save(user);
 
-    const frontendBaseUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+    const frontendBaseUrl = getFrontendUrl(this.configService);
     const inviteLink = buildUrl(
       frontendBaseUrl,
       `/accept-invite?token=${inviteToken}`,

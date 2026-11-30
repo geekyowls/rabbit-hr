@@ -28,17 +28,11 @@ export const editUserSchema = z.object({
 
 export type EditUserFormData = z.infer<typeof editUserSchema>;
 
-export const acceptInviteSchema = z
-  .object({
-    firstName: z.string().optional(),
-    lastName: z.string().optional(),
-    password: strongPasswordSchema,
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+export const acceptInviteSchema = z.object({
+  firstName: z.string().trim().min(1, 'First name is required'),
+  lastName: z.string().trim().optional(),
+  password: strongPasswordSchema,
+});
 
 export type AcceptInviteFormData = z.infer<typeof acceptInviteSchema>;
 

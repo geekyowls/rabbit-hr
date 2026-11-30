@@ -14,6 +14,7 @@ import {
 import { TeamScopeService } from '@shared/services/team-scope.service';
 
 import { ListUsersCommand } from './list-users.command';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 @Injectable()
 export class ListUsers {
@@ -111,7 +112,7 @@ export class ListUsers {
 
     const [users, total] = await queryBuilder.getManyAndCount();
 
-    const frontendBaseUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+    const frontendBaseUrl = getFrontendUrl(this.configService);
     const usersWithInviteLinks = users.map((user) => {
       const inviteLink =
         user.status === UserStatus.INVITED && user.inviteToken

@@ -31,4 +31,12 @@ export class AcceptInviteCommand extends BaseCommand {
     },
   )
   password!: string;
+
+  @IsString()
+  @IsOptional()
+  userAgent?: string;
+
+  @IsString()
+  @IsOptional()
+  ipAddress?: string;
 }

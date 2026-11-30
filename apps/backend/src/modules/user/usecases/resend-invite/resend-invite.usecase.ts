@@ -10,6 +10,7 @@ import { buildUrl } from '@boilerplate/core';
 import { EventName, UserInviteResentEvent } from '@boilerplate/core';
 import { AppEventEmitter } from '@modules/events/services/event-emitter.service';
 import { ResendInviteCommand } from './resend-invite.command';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 export interface ResendInviteResult {
   inviteLink: string;
@@ -50,7 +51,7 @@ export class ResendInvite {
 
     await this.userRepository.save(user);
 
-    const frontendBaseUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+    const frontendBaseUrl = getFrontendUrl(this.configService);
     const inviteLink = buildUrl(
       frontendBaseUrl,
       `/accept-invite?token=${user.inviteToken}`,

@@ -4,6 +4,7 @@ import { UserRepository, OrganizationConfigRepository } from '@db/repositories';
 import { UserStatus, OrganizationConfigType } from '@db/enums';
 import { resolveAtsSettings } from '@db/entities';
 import { buildUrl, getFeatureControl } from '@boilerplate/core';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 const DEFAULT_CLIENT_TAGS = [
   { id: 'default-vip', name: 'VIP', isDefault: true },
@@ -87,7 +88,7 @@ export class GetCurrentUser {
     }
 
     // Build invite link if user is in INVITED state
-    const frontendBaseUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+    const frontendBaseUrl = getFrontendUrl(this.configService);
     const inviteLink =
       user.status === UserStatus.INVITED && user.inviteToken
         ? buildUrl(frontendBaseUrl, `/accept-invite?token=${user.inviteToken}`)
