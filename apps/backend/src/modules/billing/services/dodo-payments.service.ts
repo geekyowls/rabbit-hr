@@ -66,13 +66,13 @@ export class DodoPaymentsService implements PaymentProvider, OnModuleInit {
   onModuleInit() {
     if (!this.isConfigured()) {
       this.logger.warn(
-        'Dodo Payments is not configured, billing is disabled and not enforced',
+        'Dodo Payments is not configured, online checkout is disabled',
       );
     }
   }
 
   isConfigured(): boolean {
-    return this.entitlements.isConfigured();
+    return this.entitlements.isProviderConfigured();
   }
 
   isAvailable(selection: PlanSelection): boolean {
@@ -95,9 +95,7 @@ export class DodoPaymentsService implements PaymentProvider, OnModuleInit {
           plan: params.selection.plan,
           interval: params.selection.interval,
         },
-        subscription_data: params.trialPeriodDays
-          ? { trial_period_days: params.trialPeriodDays }
-          : undefined,
+        subscription_data: { trial_period_days: params.trialPeriodDays },
       }),
     );
     if (!session.checkout_url) {
