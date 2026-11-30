@@ -3,7 +3,7 @@
 import './globals.css';
 import { SessionProvider } from '@/contexts/session-context';
 import { QueryProvider } from '@/providers/query-provider';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DisplayPrefsProvider } from '@/contexts/display-prefs-context';
@@ -25,10 +25,10 @@ function GoogleOAuthWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
   variable: '--font-inter',
-  weight: ['400', '500', '600', '700'],
+  weight: '400 700',
   display: 'swap',
 });
 
