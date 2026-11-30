@@ -42,7 +42,15 @@ interface GoogleLoginButtonProps {
   onNewUser?: () => void;
 }
 
-export function GoogleLoginButton({
+export function GoogleLoginButton(props: GoogleLoginButtonProps) {
+  if (!GOOGLE_CLIENT_ID) {
+    return null;
+  }
+
+  return <GoogleLoginButtonInner {...props} />;
+}
+
+function GoogleLoginButtonInner({
   label = 'Continue with Google',
   onNewUser,
 }: GoogleLoginButtonProps) {
@@ -131,10 +139,6 @@ export function GoogleLoginButton({
       toast.error('Google sign-in failed', 'Please try again');
     },
   });
-
-  if (!GOOGLE_CLIENT_ID) {
-    return null;
-  }
 
   return (
     <Button
