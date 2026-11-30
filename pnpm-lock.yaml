@@ -363,6 +363,9 @@ importers:
       docx-preview:
         specifier: ^0.4.0
         version: 0.4.0
+      dodopayments-checkout:
+        specifier: 2.1.1
+        version: 2.1.1
       dompurify:
         specifier: ^3.3.1
         version: 3.4.15
@@ -4317,6 +4320,10 @@ packages:
 
   docx-preview@0.4.0:
     resolution: {integrity: sha512-OdKtE/uj3M4RfGarLkGjahUzRg8/kBp0Sraj1r1NAY1tp/sTpHOBqDrzVf9onMBt9vxP6SdQ6bpLCUCsFwjgcA==}
+
+  dodopayments-checkout@2.1.1:
+    resolution: {integrity: sha512-GEod+23UhrR9PhQKcZrezurWdNDnzrWy2dK1q3q+m/zzh5QI0tW7hgUqobvJdxyVmfL0c85+zsrYgDfYuh5QcA==}
+    engines: {node: '>=18.0.0'}
 
   dodopayments@2.51.0:
     resolution: {integrity: sha512-dQRA3z218WZT25oNH1olCSwHuazeS7/bt7AkwE3qzwaIfImhQN8lfoQNc6exCQ6hdt8+pDfUkihuR5+pKtPQZA==}
@@ -12123,6 +12130,8 @@ snapshots:
   docx-preview@0.4.0:
     dependencies:
       jszip: 3.10.2
+
+  dodopayments-checkout@2.1.1: {}
 
   dodopayments@2.51.0:
     dependencies:

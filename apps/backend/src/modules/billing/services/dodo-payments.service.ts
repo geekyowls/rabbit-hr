@@ -12,6 +12,7 @@ import type { Subscription } from 'dodopayments/resources/subscriptions';
 import { BILLING_DODO_PRODUCT_ENV } from '@boilerplate/core';
 import { BillingEntitlementsService } from '../core/billing-entitlements.service';
 import {
+  CheckoutMode,
   CreateCheckoutParams,
   PaymentProvider,
   PlanSelection,
@@ -73,6 +74,13 @@ export class DodoPaymentsService implements PaymentProvider, OnModuleInit {
 
   isConfigured(): boolean {
     return this.entitlements.isProviderConfigured();
+  }
+
+  checkoutMode(): CheckoutMode | null {
+    if (!this.isConfigured()) return null;
+    return this.config.get<string>('DODO_PAYMENTS_ENVIRONMENT') === 'live_mode'
+      ? 'live'
+      : 'test';
   }
 
   isAvailable(selection: PlanSelection): boolean {

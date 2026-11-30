@@ -9,11 +9,11 @@ import {
   PlanId,
   TRIAL_PERIOD_DAYS,
 } from '@boilerplate/shared';
-import { toast } from '@/lib/toast';
 import { useBreadcrumb } from '@/contexts/breadcrumb-context';
 import { PERMISSIONS_ENUM } from '@/constants/permissions.constants';
 import { usePermissions } from '@/hooks/use-permissions';
-import { useBillingSummary, useCheckoutMutation } from '@/hooks/queries';
+import { useBillingSummary } from '@/hooks/queries';
+import { useStartCheckout } from '@/components/billing/use-start-checkout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,7 +25,6 @@ import {
   parsePlanIntent,
   readPlanIntent,
 } from '@/components/billing/billing-links';
-import type { CheckoutOption } from '@/types/billing.type';
 
 function ChoosePlanContent() {
   useBreadcrumb([{ label: 'Choose a plan', active: true }]);
@@ -33,8 +32,7 @@ function ChoosePlanContent() {
   const searchParams = useSearchParams();
   const { hasPermission } = usePermissions();
   const { data, isLoading } = useBillingSummary();
-  const checkout = useCheckoutMutation();
-  const [pendingPlan, setPendingPlan] = useState<PlanId | null>(null);
+  const { start, pendingPlan } = useStartCheckout();
   const [intent] = useState(() => {
     const fromQuery = parsePlanIntent(
       searchParams.get('plan'),
@@ -61,20 +59,6 @@ function ChoosePlanContent() {
       router.replace(BILLING_SETTINGS_PATH);
     }
   }, [data, router]);
-
-  const select = async (option: CheckoutOption) => {
-    setPendingPlan(option.plan);
-    try {
-      const { url } = await checkout.mutateAsync(option);
-      window.location.href = url;
-    } catch (err) {
-      setPendingPlan(null);
-      toast.error(
-        'Could not start checkout',
-        err instanceof Error ? err.message : undefined,
-      );
-    }
-  };
 
   if (isLoading || !data) {
     return <Skeleton className="h-96 w-full" />;
@@ -123,7 +107,7 @@ function ChoosePlanContent() {
         pendingPlan={pendingPlan}
         actionLabel={data.hasCustomer ? 'Subscribe' : 'Start free trial'}
         canSelect={hasPermission(PERMISSIONS_ENUM.BILLING_MANAGE)}
-        onSelect={select}
+        onSelect={start}
       />
       <p className="text-xs text-muted-foreground">
         Flat price per organization, not per user. Prices in USD, taxes may

@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ALL_PERMISSIONS,
   EventName,
@@ -30,6 +31,7 @@ export class GoogleLogin {
     private readonly roleRepository: RoleRepository,
     private readonly authService: AuthService,
     private readonly eventEmitter: AppEventEmitter,
+    private readonly configService: ConfigService,
   ) {}
 
   async execute(command: GoogleLoginCommand): Promise<GoogleLoginResponseDto> {
@@ -39,6 +41,7 @@ export class GoogleLogin {
       given_name?: string;
       family_name?: string;
     };
+    await this.assertTokenIssuedForApp(command.accessToken);
     try {
       const response = await fetch(
         `https://www.googleapis.com/oauth2/v3/userinfo`,
@@ -241,5 +244,28 @@ export class GoogleLogin {
     }
 
     return slug;
+  }
+
+  private async assertTokenIssuedForApp(accessToken: string): Promise<void> {
+    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    if (!clientId) {
+      throw new UnauthorizedException('Google sign in is not configured');
+    }
+    const response = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`,
+    ).catch(() => null);
+    const info = response?.ok
+      ? ((await response.json()) as {
+          aud?: string;
+          azp?: string;
+          email_verified?: string | boolean;
+        })
+      : null;
+    const issuedForApp = info?.aud === clientId || info?.azp === clientId;
+    const verified =
+      info?.email_verified === true || info?.email_verified === 'true';
+    if (!issuedForApp || !verified) {
+      throw new UnauthorizedException('Invalid Google token');
+    }
   }
 }

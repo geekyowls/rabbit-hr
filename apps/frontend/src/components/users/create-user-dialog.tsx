@@ -28,7 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import type { RoleDropdown } from '@/types/role.type';
-import { apiErrorDescription } from '@/components/billing/billing-error';
+import { toastApiError } from '@/components/billing/billing-error';
 
 interface CreateUserDialogProps {
   open: boolean;
@@ -130,10 +130,7 @@ export function CreateUserDialog({
         onSuccess();
       }
     } catch (err: unknown) {
-      toast.error(
-        'Could not add user',
-        apiErrorDescription(err, 'Failed to create user'),
-      );
+      toastApiError('Could not add user', err, 'Failed to create user');
     }
   };
 

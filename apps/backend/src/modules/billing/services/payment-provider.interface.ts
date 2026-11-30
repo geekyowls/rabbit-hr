@@ -50,9 +50,12 @@ export interface CreateCheckoutParams {
   userId: string;
 }
 
+export type CheckoutMode = 'live' | 'test';
+
 export interface PaymentProvider {
   readonly name: string;
   isConfigured(): boolean;
+  checkoutMode(): CheckoutMode | null;
   isAvailable(selection: PlanSelection): boolean;
   createCheckout(params: CreateCheckoutParams): Promise<string>;
   changePlan(subscriptionId: string, selection: PlanSelection): Promise<void>;

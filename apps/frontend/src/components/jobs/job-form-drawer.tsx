@@ -61,7 +61,7 @@ import {
   RATE_UNIT_LABEL,
   WORK_MODE_LABEL,
 } from './job-utils';
-import { apiErrorDescription } from '@/components/billing/billing-error';
+import { toastApiError } from '@/components/billing/billing-error';
 
 const NONE = 'none';
 const amount = z
@@ -476,9 +476,9 @@ export function JobFormDrawer({
       onSaved?.(saved);
       onOpenChange(false);
     } catch (e) {
-      toast.error(
+      toastApiError(
         isEdit ? 'Could not update job' : 'Could not create job',
-        apiErrorDescription(e),
+        e,
       );
     }
   });
