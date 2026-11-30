@@ -6,8 +6,9 @@ import {
 import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class UpdateOnboardingContextCommand extends BaseAuthenticatedCommand {
+  @IsOptional()
   @IsIn(AGENCY_SIZES)
-  agencySize!: AgencySize;
+  agencySize?: AgencySize;
 
   @IsOptional()
   @IsString()
@@ -22,4 +23,16 @@ export class UpdateOnboardingContextCommand extends BaseAuthenticatedCommand {
   @IsOptional()
   @IsString()
   phoneCountryCode?: string;
+
+  @IsOptional()
+  @IsString()
+  country?: string;
+
+  @IsOptional()
+  @IsString()
+  timezone?: string;
+
+  @IsOptional()
+  @IsString()
+  website?: string;
 }

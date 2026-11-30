@@ -4,18 +4,18 @@ import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 
 export type SignupStep =
-  'email' | 'otp' | 'details' | 'context' | 'welcome' | 'waitlist-thanks';
+  'email' | 'otp' | 'details' | 'workspace' | 'plan' | 'waitlist-thanks';
 
 const STEPS: { key: SignupStep; label: string }[] = [
   { key: 'email', label: 'Email' },
   { key: 'otp', label: 'Verify' },
   { key: 'details', label: 'Workspace' },
-  { key: 'context', label: 'About you' },
-  { key: 'welcome', label: 'Get started' },
+  { key: 'plan', label: 'Plan' },
 ];
 
 export function SignupStepper({ currentStep }: { currentStep: SignupStep }) {
-  const currentIndex = STEPS.findIndex((s) => s.key === currentStep);
+  const stepKey = currentStep === 'workspace' ? 'details' : currentStep;
+  const currentIndex = STEPS.findIndex((s) => s.key === stepKey);
 
   if (currentStep === 'email' || currentStep === 'waitlist-thanks') return null;
 

@@ -55,6 +55,7 @@
     "dagre": "^0.8.5",
     "date-fns": "^4.1.0",
     "docx-preview": "^0.4.0",
+    "dodopayments-checkout": "2.1.1",
     "dompurify": "^3.3.1",
     "driver.js": "^1.4.0",
     "emoji-picker-react": "^4.19.1",

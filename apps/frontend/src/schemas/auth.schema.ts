@@ -56,57 +56,27 @@ export const verifyOtpSchema = z.object({
 
 export type VerifyOtpFormData = z.infer<typeof verifyOtpSchema>;
 
-export const signupDetailsSchema = z
-  .object({
-    firstName: z.string().trim().min(1, 'First name is required'),
-    lastName: z.string().optional(),
-    organizationName: z
-      .string()
-      .trim()
-      .min(1, 'Agency name is required')
-      .max(200, 'Keep it under 200 characters'),
-    password: strongPasswordSchema,
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-  })
-  .superRefine((data, ctx) => {
-    if (data.password !== data.confirmPassword) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Passwords do not match',
-        path: ['confirmPassword'],
-      });
-    }
-  });
+const agencyNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Agency name is required')
+  .max(200, 'Keep it under 200 characters');
+
+export const signupDetailsSchema = z.object({
+  fullName: z.string().trim().min(1, 'Your name is required').max(120),
+  organizationName: agencyNameSchema,
+  password: strongPasswordSchema,
+  agencySize: z.enum(AGENCY_SIZES).optional(),
+});
 
 export type SignupDetailsFormData = z.infer<typeof signupDetailsSchema>;
 
-export const signupContextSchema = z
-  .object({
-    agencySize: z.enum(AGENCY_SIZES, { message: 'Choose your agency size' }),
-    organizationName: z
-      .string()
-      .trim()
-      .min(1, 'Agency name is required')
-      .max(200, 'Keep it under 200 characters')
-      .optional(),
-    phoneCountryCode: z
-      .string()
-      .regex(/^[A-Z]{2}$/, 'Invalid country code format'),
-    phone: z.string().optional(),
-  })
-  .superRefine((data, ctx) => {
-    if (!data.phone?.trim()) return;
-    const result = validatePhoneForCountry(data.phoneCountryCode, data.phone);
-    if (!result.valid) {
-      ctx.addIssue({
-        code: 'custom',
-        message: result.error || 'Invalid phone number',
-        path: ['phone'],
-      });
-    }
-  });
+export const signupWorkspaceSchema = z.object({
+  organizationName: agencyNameSchema,
+  agencySize: z.enum(AGENCY_SIZES).optional(),
+});
 
-export type SignupContextFormData = z.infer<typeof signupContextSchema>;
+export type SignupWorkspaceFormData = z.infer<typeof signupWorkspaceSchema>;
 
 export const signupSchema = z
   .object({

@@ -18,12 +18,12 @@ import {
   useBillingSummary,
   useCancelSubscriptionMutation,
   useChangePlanMutation,
-  useCheckoutMutation,
   usePortalMutation,
   useResumeSubscriptionMutation,
   useSyncSubscriptionMutation,
 } from '@/hooks/queries';
 import { PermissionGuard } from '@/components/auth/permission-guard';
+import { useStartCheckout } from '@/components/billing/use-start-checkout';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -284,7 +284,8 @@ function CurrentPlanCard({ summary }: { summary: BillingSummary }) {
 
 function ChangePlanCard({ summary }: { summary: BillingSummary }) {
   const changePlan = useChangePlanMutation();
-  const checkout = useCheckoutMutation();
+  const { start: startCheckout, pendingPlan: checkoutPlan } =
+    useStartCheckout();
   const [interval, setInterval] = useState<BillingInterval>(
     summary.billingInterval ?? BillingInterval.MONTH,
   );
@@ -295,17 +296,6 @@ function ChangePlanCard({ summary }: { summary: BillingSummary }) {
     summary.hasSubscription &&
     !isFree &&
     LIVE_STATUSES.includes(summary.status);
-
-  const startCheckout = async (option: CheckoutOption) => {
-    setPendingPlan(option.plan);
-    try {
-      const { url } = await checkout.mutateAsync(option);
-      window.location.href = url;
-    } catch (err) {
-      setPendingPlan(null);
-      toast.error('Could not start checkout', errorMessage(err));
-    }
-  };
 
   const confirmSwitch = async () => {
     if (!confirm) return;
@@ -336,7 +326,7 @@ function ChangePlanCard({ summary }: { summary: BillingSummary }) {
           summary.access === BillingAccess.FULL ? summary.effectivePlan : null
         }
         currentInterval={summary.billingInterval}
-        pendingPlan={pendingPlan}
+        pendingPlan={pendingPlan ?? checkoutPlan}
         actionLabel={canSwitch ? 'Switch plan' : 'Subscribe'}
         canSelect
         onSelect={(option) =>

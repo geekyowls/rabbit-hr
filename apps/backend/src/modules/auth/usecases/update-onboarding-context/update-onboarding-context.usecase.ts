@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository, OrganizationRepository } from '@db/repositories';
+import { DEFAULT_ATS_SETTINGS } from '@db/entities';
 import { UpdateOnboardingContextCommand } from './update-onboarding-context.command';
+import { regionDefaults } from './region-defaults';
 
 @Injectable()
 export class UpdateOnboardingContext {
@@ -20,10 +22,25 @@ export class UpdateOnboardingContext {
       throw new NotFoundException('Organization not found');
     }
 
-    organization.metadata = {
-      ...(organization.metadata ?? {}),
-      agencySize: command.agencySize,
-    };
+    if (command.agencySize) {
+      organization.metadata = {
+        ...(organization.metadata ?? {}),
+        agencySize: command.agencySize,
+      };
+    }
+    if (!organization.atsSettings && (command.country || command.timezone)) {
+      organization.atsSettings = {
+        ...DEFAULT_ATS_SETTINGS,
+        ...regionDefaults(command.country),
+        ...(command.timezone ? { timezone: command.timezone } : {}),
+      };
+    }
+    const website = command.website?.trim();
+    if (website && !organization.website) {
+      organization.website = /^https?:\/\//.test(website)
+        ? website
+        : `https://${website}`;
+    }
     const organizationName = command.organizationName?.trim();
     if (organizationName) {
       organization.name = organizationName;

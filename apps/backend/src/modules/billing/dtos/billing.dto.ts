@@ -107,6 +107,9 @@ export class BillingSummaryDto {
 
   @ApiProperty({ type: PaymentLinkDto, isArray: true })
   paymentLinks: PaymentLinkDto[];
+
+  @ApiProperty({ enum: ['live', 'test'], nullable: true })
+  checkoutMode: 'live' | 'test' | null;
 }
 
 export class BillingRedirectDto {

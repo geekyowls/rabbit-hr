@@ -297,6 +297,9 @@ export class AuthController {
         organizationName: body.organizationName,
         phone: body.phone,
         phoneCountryCode: body.phoneCountryCode,
+        country: body.country,
+        timezone: body.timezone,
+        website: body.website,
       }),
     );
   }

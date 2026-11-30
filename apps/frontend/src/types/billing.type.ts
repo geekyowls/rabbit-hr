@@ -41,6 +41,7 @@ export interface BillingSummary {
   hasCustomer: boolean;
   checkoutOptions: CheckoutOption[];
   paymentLinks: PaymentLink[];
+  checkoutMode: 'live' | 'test' | null;
 }
 
 export interface BillingRedirect {
