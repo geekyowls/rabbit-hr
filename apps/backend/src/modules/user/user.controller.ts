@@ -8,6 +8,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
@@ -36,6 +37,13 @@ import { InviteUser } from './usecases/invite-user/invite-user.usecase';
 import { InviteUserCommand } from './usecases/invite-user/invite-user.command';
 import { AcceptInvite } from './usecases/accept-invite/accept-invite.usecase';
 import { AcceptInviteCommand } from './usecases/accept-invite/accept-invite.command';
+import { GetInviteInfo } from './usecases/get-invite-info/get-invite-info.usecase';
+import { GetInviteInfoCommand } from './usecases/get-invite-info/get-invite-info.command';
+import {
+  extractIpAddress,
+  extractUserAgent,
+} from '@shared/helpers/request-meta';
+import type { Request } from 'express';
 import { ResendInvite } from './usecases/resend-invite/resend-invite.usecase';
 import { ResendInviteCommand } from './usecases/resend-invite/resend-invite.command';
 import { BlockUser } from './usecases/block-user/block-user.usecase';
@@ -77,6 +85,7 @@ export class UserController {
   constructor(
     private readonly inviteUser: InviteUser,
     private readonly acceptInvite: AcceptInvite,
+    private readonly getInviteInfo: GetInviteInfo,
     private readonly resendInvite: ResendInvite,
     private readonly blockUser: BlockUser,
     private readonly unblockUser: UnblockUser,
@@ -138,16 +147,27 @@ export class UserController {
     );
   }
 
-  @Post('accept-invite')
-  @ApiOperation({ summary: 'Accept invitation and complete onboarding' })
+  @Get('invite-info')
+  @ApiOperation({ summary: 'Look up a pending invitation by token' })
   @ApiResponse({ status: 200 })
-  async acceptInvitation(@Body() dto: AcceptInviteDto) {
+  async inviteInfo(@Query('token') token: string) {
+    return this.getInviteInfo.execute(
+      GetInviteInfoCommand.create({ inviteToken: token }),
+    );
+  }
+
+  @Post('accept-invite')
+  @ApiOperation({ summary: 'Accept invitation and sign in' })
+  @ApiResponse({ status: 200 })
+  async acceptInvitation(@Body() dto: AcceptInviteDto, @Req() req: Request) {
     return this.acceptInvite.execute(
       AcceptInviteCommand.create({
         inviteToken: dto.inviteToken,
         firstName: dto.firstName,
         lastName: dto.lastName,
         password: dto.password,
+        userAgent: extractUserAgent(req),
+        ipAddress: extractIpAddress(req),
       }),
     );
   }

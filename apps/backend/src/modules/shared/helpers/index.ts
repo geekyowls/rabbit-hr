@@ -7,3 +7,4 @@ export * from './cascade-delete.helper';
 export * from './html-escape';
 export * from './safe-user-select';
 export * from './pick-defined';
+export * from './frontend-url';

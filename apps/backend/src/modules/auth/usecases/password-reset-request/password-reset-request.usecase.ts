@@ -5,6 +5,7 @@ import { UserRepository } from '@db/repositories';
 import { AuthService } from '../../services/auth.service';
 import { AppEventEmitter } from '@modules/events/services/event-emitter.service';
 import { PasswordResetRequestCommand } from './password-reset-request.command';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 @Injectable()
 export class PasswordResetRequest {
@@ -37,9 +38,7 @@ export class PasswordResetRequest {
       user.passwordResetExpires = expiry;
       await this.userRepository.save(user);
 
-      const frontendUrl =
-        this.configService.get<string>('FRONTEND_BASE_URL') ||
-        'http://localhost:3000';
+      const frontendUrl = getFrontendUrl(this.configService);
       const resetLink = `${frontendUrl}/reset-password?token=${token}`;
 
       const event: UserPasswordResetRequestedEvent = {

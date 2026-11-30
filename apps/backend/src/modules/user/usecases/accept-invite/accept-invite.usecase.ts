@@ -3,7 +3,7 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
-import { UserRepository } from '@db/repositories';
+import { UserRepository, UserSessionRepository } from '@db/repositories';
 import { UserStatus } from '@db/enums';
 import { EventName, UserInviteAcceptedEvent } from '@boilerplate/core';
 import { AppEventEmitter } from '@modules/events/services/event-emitter.service';
@@ -16,6 +16,7 @@ export class AcceptInvite {
     private readonly userRepository: UserRepository,
     private readonly authService: AuthService,
     private readonly eventEmitter: AppEventEmitter,
+    private readonly userSessionRepository: UserSessionRepository,
   ) {}
 
   async execute(command: AcceptInviteCommand) {
@@ -63,16 +64,34 @@ export class AcceptInvite {
       triggeredBy: user.id,
     });
 
+    const signedIn = await this.userRepository.findOne({
+      where: { id: user.id },
+      relations: { role: true, organization: true },
+    });
+    if (!signedIn) {
+      throw new NotFoundException('User not found');
+    }
+
+    const accessToken = this.authService.generateAccessToken(
+      signedIn,
+      signedIn.role?.permissions ?? [],
+    );
+    const { token: refreshToken, jti } =
+      this.authService.generateRefreshToken(signedIn);
+
+    await this.userSessionRepository.createSession({
+      userId: signedIn.id,
+      organizationId: signedIn.organizationId,
+      jti,
+      expiresAt: this.authService.getRefreshTokenExpiry(),
+      userAgent: command.userAgent ?? null,
+      ipAddress: command.ipAddress ?? null,
+    });
+
     return {
-      success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        organizationId: user.organizationId,
-        organization: user.organization,
-      },
+      accessToken,
+      refreshToken,
+      isSystemOrg: signedIn.organization?.isSystemOrg ?? false,
     };
   }
 }

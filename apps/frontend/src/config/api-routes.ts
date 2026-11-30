@@ -29,6 +29,8 @@ export const API_ROUTES = {
     INVITE: '/users/invite',
     CREATE: '/users/create',
     ACCEPT_INVITE: '/users/accept-invite',
+    INVITE_INFO: (token: string) =>
+      `/users/invite-info?token=${encodeURIComponent(token)}` as const,
     RESEND_INVITE: '/users/resend-invite',
     COMPLETE_TOUR: '/users/tour-complete',
     UPDATE: (id: string) => `/users/${id}` as const,

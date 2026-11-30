@@ -23,6 +23,7 @@ import { AppEventEmitter } from '@modules/events/services/event-emitter.service'
 import { AuthService } from '@modules/auth/services/auth.service';
 
 import { CreateOrganizationCommand } from './create-organization.command';
+import { getFrontendUrl } from '@shared/helpers/frontend-url';
 
 @Injectable()
 export class CreateOrganization {
@@ -103,7 +104,7 @@ export class CreateOrganization {
       },
     );
 
-    const frontendBaseUrl = this.configService.get<string>('FRONTEND_BASE_URL');
+    const frontendBaseUrl = getFrontendUrl(this.configService);
     const loginLink = frontendBaseUrl || '';
 
     this.eventEmitter.emit<OrganizationCreatedEvent>({
