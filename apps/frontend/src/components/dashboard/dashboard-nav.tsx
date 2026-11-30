@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { fetchApi } from '@/utils/api-client';
 import { API_ROUTES } from '@/config/api-routes';
 import { usePermissions } from '@/hooks/use-permissions';
+import { PlanBadge } from '@/components/billing/plan-badge';
 import {
   HomeIcon,
   Cog6ToothIcon,
@@ -250,6 +251,7 @@ export function DashboardNav() {
           })}
         </div>
         <div className="mt-auto">
+          {!collapsed && <PlanBadge />}
           {!collapsed && (
             <div className="pt-6 border-t border-white/20 px-3">
               <span className="text-xs text-white/60">

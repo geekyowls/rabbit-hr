@@ -1,6 +1,10 @@
 'use client';
 
 import { ApiError } from '@/utils/error-class';
+import {
+  UPGRADE_ERROR_CODES,
+  UPGRADE_REQUIRED_EVENT,
+} from '@/lib/upgrade-events';
 import { API_URL, API_ROUTES } from '@/config/api-routes';
 import {
   getActiveToken,
@@ -53,7 +57,17 @@ async function refreshAccessToken(): Promise<string> {
   return accessToken;
 }
 
-async function parseResponse<T>(response: Response): Promise<T> {
+const READ_ONLY_POST = /\/(list|board|preview)(\?|$)/;
+
+function isMutation(endpoint: string, options: RequestInit): boolean {
+  const method = (options.method ?? 'GET').toUpperCase();
+  return method !== 'GET' && !READ_ONLY_POST.test(endpoint);
+}
+
+async function parseResponse<T>(
+  response: Response,
+  isUserAction = false,
+): Promise<T> {
   if (response.status === 204) return undefined as T;
   const data = await response.json();
 
@@ -65,6 +79,17 @@ async function parseResponse<T>(response: Response): Promise<T> {
     const message = Array.isArray(rawMessage)
       ? rawMessage[0] || 'Request failed'
       : rawMessage || 'Request failed';
+    if (
+      isUserAction &&
+      typeof window !== 'undefined' &&
+      UPGRADE_ERROR_CODES.includes(data.errors?.code)
+    ) {
+      window.dispatchEvent(
+        new CustomEvent(UPGRADE_REQUIRED_EVENT, {
+          detail: { message, ...data.errors },
+        }),
+      );
+    }
     throw new ApiError(message, response.status, data.errors);
   }
 
@@ -85,6 +110,7 @@ export async function fetchApi<T = unknown>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const isUserAction = isMutation(endpoint, options);
   const makeRequest = async (token: string | null) => {
     return fetch(`${API_URL}${endpoint}`, {
       ...options,
@@ -120,10 +146,10 @@ export async function fetchApi<T = unknown>(
     }
 
     const retryResponse = await makeRequest(newToken);
-    return parseResponse<T>(retryResponse);
+    return parseResponse<T>(retryResponse, isUserAction);
   }
 
-  return parseResponse<T>(response);
+  return parseResponse<T>(response, isUserAction);
 }
 
 export async function fetchApiBlob(

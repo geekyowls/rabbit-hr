@@ -31,6 +31,7 @@ import {
   savePlanIntent,
 } from '@/components/billing/billing-links';
 import { useStartCheckout } from '@/components/billing/use-start-checkout';
+import { planPrice, planSummary } from '@/components/billing/plan-copy';
 import { useBillingSummary } from '@/hooks/queries/use-billing-query';
 import { useAnalytics } from '@/hooks/use-analytics';
 import { useSession } from '@/contexts/session-context';
@@ -654,17 +655,6 @@ function WorkspaceStep({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function planSummary(plan: PlanId): string {
-  const definition = PLANS[plan];
-  const people =
-    definition.memberLimit === 1
-      ? '1 recruiter'
-      : definition.memberLimit
-        ? `Up to ${definition.memberLimit} people`
-        : 'Unlimited people';
-  return `${people} · ${definition.description}`;
-}
-
 function PlanStep({ onFree }: { onFree: () => void }) {
   const { data: summary, isLoading } = useBillingSummary();
   const { start, pendingPlan } = useStartCheckout();
@@ -711,10 +701,6 @@ function PlanStep({ onFree }: { onFree: () => void }) {
       </div>
       <div className="grid gap-2" role="radiogroup">
         {plans.map((plan) => {
-          const price =
-            interval === BillingInterval.YEAR
-              ? PLANS[plan].yearlyPrice
-              : PLANS[plan].monthlyPrice;
           const isSelected = selected === plan;
           return (
             <button
@@ -744,9 +730,7 @@ function PlanStep({ onFree }: { onFree: () => void }) {
                     {PLANS[plan].name}
                   </span>
                   <span className="text-sm font-medium">
-                    {price === 0
-                      ? 'Free'
-                      : `$${price?.toLocaleString('en-US')}/${interval === BillingInterval.YEAR ? 'yr' : 'mo'}`}
+                    {planPrice(plan, interval)}
                   </span>
                 </span>
                 <span className="text-xs text-muted-foreground">

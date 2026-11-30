@@ -12,6 +12,7 @@ import { CommandPalette } from '@/components/common/command-palette';
 import { KeyboardShortcutsHelp } from '@/components/common/keyboard-shortcuts-help';
 import { IntegrationStatusPill } from '@/components/dashboard/integration-status-pill';
 import { BillingGate } from '@/components/billing/billing-gate';
+import { UpgradeDialog } from '@/components/billing/upgrade-dialog';
 import { cn } from '@/lib/utils';
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
@@ -51,6 +52,7 @@ export default function DashboardLayout({
                 <CommandPalette />
                 <KeyboardShortcutsHelp />
                 <IntegrationStatusPill />
+                <UpgradeDialog />
               </BreadcrumbProvider>
             </SidebarProvider>
           </FocusModeProvider>
