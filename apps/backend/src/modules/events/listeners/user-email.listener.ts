@@ -6,6 +6,7 @@ import {
   buildUserInviteEmail,
   buildPasswordResetEmail,
   buildWelcomeEmail,
+  SUPPORT_EMAIL,
   buildSignupOtpEmail,
   buildSignupWaitlistEmail,
   buildUserCredentialsEmail,
@@ -144,6 +145,7 @@ export class UserEmailListener {
         subject: email.subject,
         text: email.text,
         html: email.html,
+        replyTo: SUPPORT_EMAIL,
       });
 
       this.logger.log(`Welcome email sent to ${user.email}`);
@@ -181,6 +183,7 @@ export class UserEmailListener {
         subject: email.subject,
         text: email.text,
         html: email.html,
+        replyTo: SUPPORT_EMAIL,
       });
 
       this.logger.log(

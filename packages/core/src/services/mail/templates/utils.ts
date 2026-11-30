@@ -1,13 +1,22 @@
 import { buildUrl } from '../../../utils/url-builder';
 
-export const BRAND_COLOR = '#1d3d28';
 export const BRAND_NAME = 'RabbitHR';
 export const SUPPORT_EMAIL = 'hello@rabbithr.co';
 
-const FONT_STACK = 'Arial, Helvetica, sans-serif';
-const SERIF_STACK = "Georgia, 'Times New Roman', serif";
+const BRAND = '#3F6650';
+const INK = '#16201a';
+const MUTED = '#5b6660';
+const FAINT = '#8a9490';
+const FONT =
+  "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 export { buildUrl };
+
+export interface BuiltEmail {
+  subject: string;
+  text: string;
+  html: string;
+}
 
 export function escapeHtml(str: string): string {
   const htmlEscapes: Record<string, string> = {
@@ -20,106 +29,61 @@ export function escapeHtml(str: string): string {
   return str.replace(/[&<>"']/g, (char) => htmlEscapes[char]);
 }
 
-export function buildEmailHeader(): string {
-  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#1d3d28;">
-  <tr>
-    <td style="padding:24px 40px;">
-      <table cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td style="width:28px;height:28px;" width="28" height="28">
-            <img src="https://rabbithr.co/images/logo-email.png" width="28" height="28" alt="RabbitHR" style="display:block;border-radius:50%;border:0;" />
-          </td>
-          <td style="padding-left:10px;font-family:${FONT_STACK};font-weight:700;font-size:15px;color:#ffffff;letter-spacing:0.02em;">
-            ${BRAND_NAME}
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>`;
+export function paragraph(html: string): string {
+  return `<p style="margin:0 0 16px;font-family:${FONT};font-size:15px;line-height:1.6;color:${INK};">${html}</p>`;
 }
 
-export function buildEmailFooter(): string {
-  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eaeee6;">
-  <tr>
-    <td style="padding:20px 40px;text-align:center;font-family:${FONT_STACK};font-size:11px;color:#8a9e90;line-height:1.7;">
-      &copy; ${new Date().getFullYear()} ${BRAND_NAME} &middot; <a href="https://rabbithr.co" style="color:#3a6b49;text-decoration:none;">rabbithr.co</a>
-    </td>
-  </tr>
-</table>`;
+export function note(html: string): string {
+  return `<p style="margin:0 0 12px;font-family:${FONT};font-size:13px;line-height:1.6;color:${MUTED};">${html}</p>`;
 }
 
-export function buildEmailWrapper(content: string): string {
+export function code(value: string): string {
+  return `<p style="margin:8px 0 20px;font-family:${FONT};font-size:32px;font-weight:700;letter-spacing:6px;color:${INK};">${escapeHtml(value)}</p>`;
+}
+
+export function button(label: string, url: string): string {
+  return `<table cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr><td style="background:${BRAND};border-radius:6px;"><a href="${escapeHtml(url)}" style="display:inline-block;padding:11px 20px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a></td></tr></table>`;
+}
+
+export function fallbackLink(url: string): string {
+  return note(
+    `If the button does not work, paste this link into your browser:<br><a href="${escapeHtml(url)}" style="color:${MUTED};word-break:break-all;">${escapeHtml(url)}</a>`,
+  );
+}
+
+export function details(rows: Array<[string, string]>): string {
+  const cells = rows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:4px 16px 4px 0;font-family:${FONT};font-size:14px;color:${MUTED};white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:4px 0;font-family:${FONT};font-size:14px;color:${INK};word-break:break-all;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join('');
+  return `<table cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;">${cells}</table>`;
+}
+
+export function renderEmail(preheader: string, body: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
 </head>
-<body style="margin:0;padding:0;background-color:#eaeee6;font-family:${FONT_STACK};color:#1a2a1e;">
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eaeee6;">
-    <tr>
-      <td align="center" style="padding:40px 16px;">
-        <!--[if mso]><table width="540" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-        <table width="540" cellpadding="0" cellspacing="0" border="0" style="max-width:540px;width:100%;background-color:#ffffff;border-radius:6px;overflow:hidden;">
-          <tr><td>
-${content}
-          </td></tr>
-        </table>
-        <!--[if mso]></td></tr></table><![endif]-->
-      </td>
-    </tr>
-  </table>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;">
+<tr><td style="padding:32px 20px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+<tr><td style="padding:0 0 28px;font-family:${FONT};font-size:16px;font-weight:700;color:${BRAND};">${BRAND_NAME}</td></tr>
+<tr><td>${body}</td></tr>
+<tr><td style="padding:24px 0 0;border-top:1px solid #e4e7e3;font-family:${FONT};font-size:12px;line-height:1.6;color:${FAINT};">${BRAND_NAME} &middot; <a href="https://rabbithr.co" style="color:${FAINT};">rabbithr.co</a></td></tr>
+</table>
+</td></tr>
+</table>
 </body>
 </html>`;
 }
 
-export function buildCTAButton(text: string, link: string): string {
-  return `<table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
-  <tr>
-    <td align="center" style="background-color:#1d3d28;border-radius:6px;">
-      <a href="${link}" style="display:inline-block;padding:14px 36px;font-family:${FONT_STACK};font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;letter-spacing:0.02em;">
-        ${text}
-      </a>
-    </td>
-  </tr>
-</table>`;
+export function textFooter(): string {
+  return `\n\n${BRAND_NAME} · rabbithr.co`;
 }
-
-export function buildFallbackLink(link: string): string {
-  return `<table width="100%" cellpadding="0" cellspacing="0" border="0">
-  <tr>
-    <td style="background-color:#f4f6f1;border-radius:6px;padding:14px 18px;">
-      <p style="margin:0 0 6px;font-family:${FONT_STACK};font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#8a9e90;">Or copy this link into your browser</p>
-      <p style="margin:0;font-family:${FONT_STACK};font-size:11px;color:#3a6b49;word-break:break-all;line-height:1.5;">${link}</p>
-    </td>
-  </tr>
-</table>`;
-}
-
-export function buildIconCircle(
-  character: string,
-  bgColor: string,
-  borderColor: string,
-  textColor: string = '#1d3d28',
-): string {
-  return `<table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
-  <tr>
-    <td style="width:56px;height:56px;background-color:${bgColor};border-radius:50%;border:1px solid ${borderColor};text-align:center;vertical-align:middle;font-size:24px;line-height:56px;color:${textColor};" width="56" height="56">
-      ${character}
-    </td>
-  </tr>
-</table>`;
-}
-
-export function buildDivider(): string {
-  return `<table width="100%" cellpadding="0" cellspacing="0" border="0">
-  <tr>
-    <td style="height:1px;background-color:#e4ede0;font-size:1px;line-height:1px;">&nbsp;</td>
-  </tr>
-</table>`;
-}
-
-export { FONT_STACK, SERIF_STACK };
